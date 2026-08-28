@@ -1,0 +1,13 @@
+{
+  "name": "masjid-cms",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "echo 'Run app-specific dev scripts in each package'",
+    "postinstall": "echo 'Run pnpm install at workspace root'"
+  }
+}

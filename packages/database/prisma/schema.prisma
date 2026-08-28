@@ -1,0 +1,229 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  EDITOR
+  TREASURER
+  EVENT_MANAGER
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum FinanceType {
+  INCOME
+  EXPENSE
+}
+
+enum KajianStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+  COMPLETED
+}
+
+enum PrayerType {
+  FAJR
+  SUNRISE
+  DHUHR
+  ASR
+  MAGHRIB
+  ISHA
+}
+
+model User {
+  id           String     @id @default(uuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  avatar       String?
+  role         UserRole   @default(ADMIN)
+  status       UserStatus @default(ACTIVE)
+  lastLoginAt  DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  posts        Post[]
+  transactions FinanceTransaction[]
+  kajians      Kajian[]
+  auditLogs    AuditLog[]
+
+  @@index([email])
+  @@index([role])
+}
+
+model Category {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  description String?
+  status      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  posts       Post[]
+}
+
+model Post {
+  id              String     @id @default(uuid())
+  title           String
+  slug            String     @unique
+  excerpt         String?
+  content         String
+  coverImage      String?
+  metaTitle       String?
+  metaDescription String?
+  ogImage         String?
+  canonicalUrl    String?
+  status          PostStatus @default(DRAFT)
+  publishedAt     DateTime?
+
+  authorId   String
+  categoryId String
+
+  author   User     @relation(fields: [authorId], references: [id])
+  category Category @relation(fields: [categoryId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([authorId])
+  @@index([categoryId])
+  @@index([status])
+  @@index([publishedAt])
+}
+
+model PrayerSchedule {
+  id      String     @id @default(uuid())
+  date    DateTime
+  prayer  PrayerType
+  time    DateTime
+  enabled Boolean    @default(true)
+
+  reminders PrayerReminder[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([date, prayer])
+  @@index([date])
+}
+
+model PrayerReminder {
+  id               String         @id @default(uuid())
+  prayerScheduleId String
+  minutesBefore    Int            @default(10)
+  enabled          Boolean        @default(true)
+
+  prayerSchedule PrayerSchedule @relation(fields: [prayerScheduleId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([prayerScheduleId])
+}
+
+model FinanceCategory {
+  id          String      @id @default(uuid())
+  name        String
+  type        FinanceType
+  description String?
+  active      Boolean     @default(true)
+
+  transactions FinanceTransaction[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([type])
+}
+
+model FinanceTransaction {
+  id              String          @id @default(uuid())
+  transactionDate DateTime
+  type            FinanceType
+  amount          Decimal         @db.Decimal(18, 2)
+  description     String
+  referenceNumber String?
+  attachment      String?
+
+  categoryId  String
+  createdById String
+
+  category  FinanceCategory @relation(fields: [categoryId], references: [id])
+  createdBy User            @relation(fields: [createdById], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([transactionDate])
+  @@index([type])
+  @@index([categoryId])
+  @@index([createdById])
+}
+
+model Kajian {
+  id          String       @id @default(uuid())
+  title       String
+  slug        String       @unique
+  description String?
+  speaker     String?
+  location    String?
+  startAt     DateTime
+  endAt       DateTime?
+  coverImage  String?
+  status      KajianStatus @default(DRAFT)
+
+  createdById String
+  createdBy   User         @relation(fields: [createdById], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([startAt])
+  @@index([status])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  metadata  Json?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entity])
+  @@index([entityId])
+  @@index([createdAt])
+}
+
+model SiteSetting {
+  key       String   @id
+  value     Json
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

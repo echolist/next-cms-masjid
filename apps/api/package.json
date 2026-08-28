@@ -1,0 +1,32 @@
+{
+  "name": "@masjid/api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "ts-node-dev --respawn --transpile-only src/app.ts",
+    "build": "tsc",
+    "start": "node dist/app.js"
+  },
+  "dependencies": {
+    "bcryptjs": "*",
+    "cors": "*",
+    "dotenv": "*",
+    "express": "*",
+    "jsonwebtoken": "*",
+    "sanitize-html": "^2.17.7",
+    "zod": "*"
+  },
+  "devDependencies": {
+    "@prisma/client": "^6.19.3",
+    "@types/bcryptjs": "*",
+    "@types/cors": "*",
+    "@types/express": "*",
+    "@types/jsonwebtoken": "*",
+    "@types/node": "*",
+    "@types/sanitize-html": "^2.16.1",
+    "prisma": "^6.19.3",
+    "ts-node-dev": "*",
+    "tsx": "^4.23.12",
+    "typescript": "*"
+  }
+}
