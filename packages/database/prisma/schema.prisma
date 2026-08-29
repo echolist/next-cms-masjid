@@ -48,6 +48,53 @@ enum PrayerType {
   ISHA
 }
 
+enum MenuItemType {
+  CATEGORY
+  POST
+  CUSTOM_LINK
+}
+
+enum MenuItemTarget {
+  SELF
+  BLANK
+}
+
+enum MenuItemStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Menu {
+  id        String     @id @default(uuid())
+  name      String
+  slug      String     @unique
+  items     MenuItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model MenuItem {
+  id        String         @id @default(uuid())
+  menuId    String
+  parentId  String?
+  type      MenuItemType
+  objectId  String?
+  title     String
+  url       String?
+  target    MenuItemTarget @default(SELF)
+  cssClass  String?
+  sortOrder Int            @default(0)
+  status    MenuItemStatus @default(ACTIVE)
+  menu      Menu           @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  parent    MenuItem?      @relation("MenuTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children  MenuItem[]     @relation("MenuTree")
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@index([menuId, parentId, sortOrder])
+  @@index([type, objectId])
+}
+
 model User {
   id           String     @id @default(uuid())
   name         String

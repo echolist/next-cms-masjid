@@ -320,7 +320,56 @@ async function seedSettings(prisma: PrismaClient) {
   console.log("Settings seeded (upsert, no overwrite).");
 }
 
+// ---------- Menu (PRD-navigasi-dinamis) ----------
+// Seed default "Main Navigation" that mirrors the legacy SiteSetting.navigation toggles.
+// Upsert so admin customizations are never overwritten (PRD §16 persistence).
+async function seedMenu() {
+  const nav = await getNavToggles(); // from settings row if present
+  const main = await prisma.menu.upsert({
+    where: { slug: "main-navigation" },
+    update: { name: "Main Navigation" },
+    create: { name: "Main Navigation", slug: "main-navigation" },
+  });
+
+  const items = [
+    { title: "Home", url: "/", sortOrder: 0 },
+    { title: "Artikel", url: "/blog", sortOrder: 1, enabled: nav.articles },
+    { title: "Kajian", url: "/kajian", sortOrder: 2, enabled: nav.kajian },
+    { title: "Jadwal Azan", url: "/jadwal-azan", sortOrder: 3, enabled: nav.azan },
+    { title: "Keuangan", url: "/keuangan", sortOrder: 4, enabled: nav.finance },
+  ];
+
+  for (const it of items) {
+    const enabled = it.enabled ?? true;
+    await prisma.menuItem.upsert({
+      where: { id: `${main.id}-${it.title}` },
+      update: {},
+      create: {
+        id: `${main.id}-${it.title}`,
+        menuId: main.id,
+        parentId: null,
+        type: "CUSTOM_LINK",
+        title: it.title,
+        url: it.url,
+        sortOrder: it.sortOrder,
+        status: enabled ? "ACTIVE" : "INACTIVE",
+      },
+    });
+  }
+  console.log("Menu seeded (main-navigation).");
+}
+
+async function getNavToggles(): Promise<{ articles?: boolean; kajian?: boolean; azan?: boolean; finance?: boolean }> {
+  try {
+    const row = await prisma.siteSetting.findUnique({ where: { key: "navigation" } });
+    return (row?.value as any)?.navigation ?? (row?.value as any) ?? {};
+  } catch {
+    return {};
+  }
+}
+
 main()
+  .then(seedMenu)
   .catch((e) => {
     console.error(e);
     process.exit(1);

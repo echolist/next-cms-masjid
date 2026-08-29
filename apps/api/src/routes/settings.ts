@@ -112,11 +112,12 @@ async function readAll(): Promise<Record<string, unknown>> {
   const defaults = await getDefaultSections();
   const merged = { ...defaults, ...data };
   // backfill nav colors for appearance rows persisted before the field existed
-  if (typeof merged.appearance === "object" && merged.appearance && typeof (merged.appearance as { colors?: unknown }).colors === "object") {
-    const col = (merged.appearance as { colors: Record<string, unknown> }).colors;
-    const defNav = (defaults.appearance as { colors: { nav: Record<string, string> } }).colors.nav;
-    col.nav = { ...defNav, ...(col.nav as object | undefined) };
-    (merged.appearance as { colors: Record<string, unknown> }).colors = col;
+  if (typeof merged.appearance === "object" && merged.appearance) {
+    const appear = merged.appearance as { colors?: unknown };
+    if (typeof appear.colors === "object" && appear.colors && typeof (appear.colors as { nav?: unknown })?.nav !== "object") {
+      const defNav = (defaults.appearance as { colors: { nav: Record<string, string> } }).colors.nav;
+      (appear as { colors: Record<string, unknown> }).colors = { ...(appear.colors as Record<string, unknown>), nav: { ...defNav } };
+    }
   }
   cache = merged;
   return merged;

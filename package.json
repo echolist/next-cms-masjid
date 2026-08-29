@@ -7,7 +7,7 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "echo 'Run app-specific dev scripts in each package'",
+    "dev": "node scripts/hermes-dev.js",
     "postinstall": "echo 'Run pnpm install at workspace root'"
   }
 }

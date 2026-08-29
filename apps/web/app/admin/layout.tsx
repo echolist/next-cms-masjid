@@ -5,6 +5,7 @@ const MENU = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/posts", label: "Posts" },
   { href: "/admin/categories", label: "Categories" },
+  { href: "/admin/menus", label: "Menus" },
   { href: "/admin/kajian", label: "Kajian" },
   { href: "/admin/azan", label: "Jadwal Azan" },
   { href: "/admin/finance", label: "Keuangan" },

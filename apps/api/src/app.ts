@@ -9,6 +9,7 @@ import azanRouter from "./routes/azan";
 import financeRouter from "./routes/finance";
 import kajianRouter from "./routes/kajian";
 import settingsRouter from "./routes/settings";
+import menusRouter from "./routes/menus";
 import prisma from "./prisma";
 import errorHandler from "./middleware/errorHandler";
 
@@ -26,6 +27,7 @@ app.use("/api/v1/azan", azanRouter);
 app.use("/api/v1/finance", financeRouter);
 app.use("/api/v1/kajian", kajianRouter);
 app.use("/api/v1/settings", settingsRouter);
+app.use("/api/v1/menus", menusRouter);
 
 // GET /api/v1/dashboard — admin summary cards
 app.get("/api/v1/dashboard", async (_req, res, next) => {

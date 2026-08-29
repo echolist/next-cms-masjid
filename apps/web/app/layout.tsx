@@ -3,6 +3,7 @@ import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { getSiteSettings, resolveCssVars } from "@/lib/settings";
+import { getMainMenuTree } from "@/lib/menu";
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSiteSettings();
@@ -20,6 +21,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { general, appearance, navigation } = settings;
   const cssVars = resolveCssVars(appearance);
   const styleVars = Object.fromEntries(Object.entries(cssVars).map(([k, v]) => [k, v])) as React.CSSProperties;
+
+  // PRD-navigasi-dinamis §8/§9 — dynamic main menu tree (falls back to [] → legacy static nav)
+  const menu = await getMainMenuTree();
 
   return (
     <html lang="id">
@@ -43,9 +47,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div className="absolute inset-0" style={{ background: `rgba(255,255,255,${1 - Number(cssVars["--site-bg-overlay"] ?? 0.6)})` }} />
           </div>
         )}
-        <SiteHeader siteName={general.siteName} logoUrl={general.logoUrl || undefined} iconUrl={general.iconUrl || undefined} nav={navigation} />
+        <SiteHeader siteName={general.siteName} logoUrl={general.logoUrl || undefined} iconUrl={general.iconUrl || undefined} nav={navigation} menu={menu} />
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:py-8">{children}</main>
-        <SiteFooter siteName={general.siteName} nav={navigation} />
+        <SiteFooter siteName={general.siteName} menu={menu} />
       </body>
     </html>
   );
